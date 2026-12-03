@@ -207,7 +207,7 @@ public class TicketBookingSimulation {
                         {"VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT"}, // 4. 7:00 PM – Director’s Cut (₱1500)
                 },
         };
-        
+
         while (true) {
             System.out.println(" --- Ticket Booking System ---");
             System.out.println("[1] Reserve Movie Ticket");
@@ -232,7 +232,8 @@ public class TicketBookingSimulation {
                         }
                         //String status = "VACANT";
                         //if (cinemaSeats[movieChoice][scheduleChoice][seats] == 0) { status = "VACANT"; }
-                        System.out.print("[" + (seats + 1) + "] " + cinemaSeatName[movieChoice][scheduleChoice][seats] + "\t|\t");
+                        System.out.print("[" + (seats + 1) + "] " +
+                                cinemaSeatName[movieChoice][scheduleChoice][seats] + "\t|\t");
                         if (seats == 4) {
                             System.out.print("\n\tBACK ROW: | \t");
                         }
@@ -252,7 +253,14 @@ public class TicketBookingSimulation {
                         numberOfSeats = Integer.parseInt(kbd.nextLine());
                     } // Choice restriction
 
-                    // ENTER RESTRICTION CODE WHEN numberOfSeats IS GREATER THAN NUMBER OF AVAILABLE SEATS
+                    // Added this here in place of the comment "ENTER RESTRICTION CODE WHEN numberOfSeats IS GREATER THAN NUMBER OF AVAILABLE SEATS"
+                    int availableSeats = CheckAvailableSeats(cinemaSeatName, movieChoice, scheduleChoice, false);
+                    while (numberOfSeats < 1 || numberOfSeats > availableSeats) {
+                        System.out.println("[Notice]: Only " + availableSeats + " seat(s) left.");
+                        System.out.print("Enter number of seats to reserve: ");
+                        numberOfSeats = Integer.parseInt(kbd.nextLine());
+                    }
+                    // End of Change
 
                     int[] bookedSeats = new int[numberOfSeats];
                     for (int seatsReserved = 0; seatsReserved < numberOfSeats; seatsReserved++) {
@@ -278,15 +286,7 @@ public class TicketBookingSimulation {
                 case 3:
                     movieChoice = ChooseMovie();
                     scheduleChoice = ScheduleMovie(movieChoice);
-                    for (int seats = 0; seats < 10; seats++) {
-                        if (seats == 0) {
-                            System.out.print("\tFRONT ROW: | \t");
-                        }
-                        System.out.print("[" + (seats + 1) + "] " + cinemaSeatName[movieChoice][scheduleChoice][seats] + "\t|\t");
-                        if (seats == 4) {
-                            System.out.print("\n\tBACK ROW: | \t");
-                        }
-                    }
+                    CheckAvailableSeats(cinemaSeatName, movieChoice, scheduleChoice, true);
                     break;
                 case 4:
                     System.out.println(" Thank you for using the Ticket Booking System! ");
@@ -314,6 +314,32 @@ public class TicketBookingSimulation {
         } // Choice restriction
         return movieChoice - 1;
     } // end of ChooseMovie method
+
+    // Added new class
+    public static int CheckAvailableSeats(String[][][] cinemaSeatName, int movieChoice, int scheduleChoice, boolean display) {
+        String[] seats = cinemaSeatName[movieChoice][scheduleChoice];
+        int vacant = 0;
+
+        for (int i = 0; i < seats.length; i++) {
+            if (display) {
+                if (i == 0) {
+                    System.out.print("\tFRONT ROW: | \t");
+                }
+                System.out.print("[" + (i + 1) + "] " + seats[i] + "\t|\t");
+                if (i == 4) {
+                    System.out.print("\n\tBACK ROW:  | \t");
+                }
+            }
+            if (seats[i].equals("VACANT")) {
+                vacant++;
+            }
+        }
+
+        if (display) {
+            System.out.println("\n\nTotal Vacant Seats: " + vacant);
+        }
+        return vacant;
+    } // end of CheckAvailableSeats method
 
     public static int ScheduleMovie(int movieChoice) {
         Scanner rsrv = new Scanner(System.in);
@@ -373,4 +399,3 @@ public class TicketBookingSimulation {
         System.out.println();
     } // end of GetPrice method
 } // end of TicketBookingSimulation method
-
